@@ -29,7 +29,7 @@ name = "lint-mojo"
 version = "0.2.4"
 
 [package.build]
-backend = { name = "pixi-build-mojo", version = "0.*" }
+backend = { name = "pixi-build-mojo", version = "0.3.*" }
 
 # `mojo build` defaults `--target-cpu`/`--target-features` to the *host* CPU,
 # and a consumer's environment — the built binary in it — gets cached and
