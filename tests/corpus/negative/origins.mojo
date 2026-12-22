@@ -2,7 +2,7 @@
 
 https://magmalake.org/blog/writing-multithreaded-code-in-mojo/
 
-`post.mojo` builds its context with `MutUntrackedOrigin` from the first line,
+`post.mojo` builds its context with `MutUnsafeUntrackedOrigin` from the first line,
 which tells the compiler nothing about how long `totals` has to live. That is
 a real hole: a value is destroyed at its last use, and if the only later use
 is through an untracked pointer the compiler cannot see, the last visible use

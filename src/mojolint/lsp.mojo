@@ -282,7 +282,7 @@ struct LspReplies(Movable):
 
 def hover_type(text: String) -> String:
     """The type in a hover line: everything after the first `: ` of
-    `(variable) var t: Pointer[T, MutUntrackedOrigin]`; empty if none."""
+    `(variable) var t: Pointer[T, MutUnsafeUntrackedOrigin]`; empty if none."""
     var at = text.find(": ").or_else(-1)
     if at < 0:
         return String()

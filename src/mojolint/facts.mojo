@@ -4,7 +4,7 @@ For every function: its resolved signature. For every `var` local: its
 resolved type and every name-resolved use. For every struct field: its
 resolved type. That is the whole of what the rules ask the compiler for, and
 it is enough to replace the three textual guesses in tier 1 — "mentioned
-again" (references), "spelled `MutUntrackedOrigin`" (types, so aliases and
+again" (references), "spelled `MutUnsafeUntrackedOrigin`" (types, so aliases and
 helpers count), and "built as `var x = S(`" (types again).
 
 `Facts()` with no arguments is the empty set; every lookup then comes back

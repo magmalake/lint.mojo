@@ -121,6 +121,7 @@ def _erases_to_untracked(code: String) -> Bool:
     """Does the line build an untracked pointer or an opaque pointer?"""
     return (
         "MutUntrackedOrigin" in code
+        or "MutUnsafeUntrackedOrigin" in code
         or "OpaquePtr(" in code
         or "opaque_ptr(" in code
     )
@@ -230,7 +231,7 @@ def _is_trivial(type: String) -> Bool:
 def _untracked_type(type: String, mod: Module, facts: Facts) -> Bool:
     """Is `type` an untracked pointer, or a struct of this file wrapping one?
 
-    `Pointer[T, MutUntrackedOrigin]` and `OpaquePtr` are; so is a struct such
+    `Pointer[T, MutUnsafeUntrackedOrigin]` and `OpaquePtr` are; so is a struct such
     as `Ctx[T]` whose fields (resolved when the facts have them) are."""
     if "UntrackedOrigin" in type or "OpaquePtr" in type:
         return True
@@ -460,7 +461,7 @@ def _task_params(f: Func, facts: Facts) -> List[Param]:
 def _task_shape(params: List[Param], facts: Facts) -> String:
     """`typed` for `(i: Int, mut t: T)`, `opaque` for `(i: Int, p: OpaquePtr)`,
     empty otherwise. With facts the parameter types are the resolved ones, so
-    an alias of `OpaquePtr` or a `Pointer[UInt8, MutUntrackedOrigin]` spelled
+    an alias of `OpaquePtr` or a `Pointer[UInt8, MutUnsafeUntrackedOrigin]` spelled
     out both count as opaque."""
     if len(params) != 2 or params[0].type != "Int":
         return String()
