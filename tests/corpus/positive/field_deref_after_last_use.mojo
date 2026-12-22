@@ -26,7 +26,7 @@ struct Totals(Movable):
     while a write into a poisoned, leaked block is a number we can assert.
     """
 
-    var cell: Pointer[Int64, MutUntrackedOrigin]
+    var cell: Pointer[Int64, MutUnsafeUntrackedOrigin]
 
     def __init__(out self):
         self.cell = unsafe_alloc[Int64](1)

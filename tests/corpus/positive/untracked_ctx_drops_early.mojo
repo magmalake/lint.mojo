@@ -12,12 +12,12 @@ from threads import AtomicCounter, OpaquePtr, parallel_for
 
 @fieldwise_init
 struct Ctx[T: AnyType](Copyable, Movable):
-    var _ptr: Pointer[Self.T, MutUntrackedOrigin]
+    var _ptr: Pointer[Self.T, MutUnsafeUntrackedOrigin]
 
     @staticmethod
     def to(ref state: Self.T) -> Self:
         return Self(
-            Pointer[Self.T, MutUntrackedOrigin](
+            Pointer[Self.T, MutUnsafeUntrackedOrigin](
                 unsafe_from_address=Int(Pointer(to=state))
             )
         )
@@ -25,10 +25,12 @@ struct Ctx[T: AnyType](Copyable, Movable):
     @staticmethod
     def of(ptr: OpaquePtr) -> Self:
         return Self(
-            Pointer[Self.T, MutUntrackedOrigin](unsafe_from_address=Int(ptr))
+            Pointer[Self.T, MutUnsafeUntrackedOrigin](
+                unsafe_from_address=Int(ptr)
+            )
         )
 
-    def __getitem__(self) -> ref[MutUntrackedOrigin] Self.T:
+    def __getitem__(self) -> ref[MutUnsafeUntrackedOrigin] Self.T:
         return self._ptr[]
 
     def opaque(self) -> OpaquePtr:
@@ -43,7 +45,7 @@ struct Totals(Movable):
     while a write into a poisoned, leaked block is a number we can assert.
     """
 
-    var cell: Pointer[Int64, MutUntrackedOrigin]
+    var cell: Pointer[Int64, MutUnsafeUntrackedOrigin]
 
     def __init__(out self):
         self.cell = unsafe_alloc[Int64](1)

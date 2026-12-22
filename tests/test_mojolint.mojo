@@ -110,7 +110,7 @@ def test_params_with_conventions_origins_and_defaults() raises:
 def test_methods_know_their_struct_and_deinit_is_seen() raises:
     var lines = logical_lines(
         "struct T(Movable):\n"
-        "    var cell: Pointer[Int64, MutUntrackedOrigin]\n"
+        "    var cell: Pointer[Int64, MutUnsafeUntrackedOrigin]\n"
         "    def __deinit__(deinit self):\n"
         "        pass\n"
         "def free():\n"
@@ -131,7 +131,7 @@ def test_methods_know_their_struct_and_deinit_is_seen() raises:
 def test_l001_fires_on_dying_local_and_on_returned_address() raises:
     var src = String(
         "def to(ref state: T) -> Self:\n    return Self(Pointer[T,"
-        " MutUntrackedOrigin](unsafe_from_address=Int(Pointer(to=state))))\ndef"
+        " MutUnsafeUntrackedOrigin](unsafe_from_address=Int(Pointer(to=state))))\ndef"
         " main() raises:\n    var totals = Totals()\n    var ptr ="
         " opaque_ptr(Int(Pointer(to=totals)))\n    parallel_for[task](1000,"
         " ptr)\n"
@@ -167,7 +167,7 @@ def test_l001_respects_allow() raises:
 def test_l002_fires_on_field_copy_deref_outside_methods_only() raises:
     var src = String(
         "struct Totals(Movable):\n"
-        "    var cell: Pointer[Int64, MutUntrackedOrigin]\n"
+        "    var cell: Pointer[Int64, MutUnsafeUntrackedOrigin]\n"
         "    def sum(self) -> Int64:\n"
         "        return self.cell[]\n"
         "    def __deinit__(deinit self):\n"
@@ -189,7 +189,7 @@ def test_l002_fires_on_field_copy_deref_outside_methods_only() raises:
 def test_l002_needs_a_destructor() raises:
     var src = String(
         "struct View(Copyable):\n"
-        "    var cell: Pointer[Int64, MutUntrackedOrigin]\n"
+        "    var cell: Pointer[Int64, MutUnsafeUntrackedOrigin]\n"
         "def main() raises:\n"
         "    var v = View()\n"
         "    print(v.cell[])\n"
@@ -264,8 +264,10 @@ def test_frames_are_split_by_content_length() raises:
 
 def test_hover_lines_yield_type_and_signature() raises:
     assert_equal(
-        hover_type("(variable) var t: Pointer[Totals, MutUntrackedOrigin]"),
-        "Pointer[Totals, MutUntrackedOrigin]",
+        hover_type(
+            "(variable) var t: Pointer[Totals, MutUnsafeUntrackedOrigin]"
+        ),
+        "Pointer[Totals, MutUnsafeUntrackedOrigin]",
     )
     assert_equal(hover_type("(argument) mut t: Totals"), "Totals")
     assert_equal(hover_type("(function) def f()"), "")
@@ -282,7 +284,7 @@ def test_hover_lines_yield_type_and_signature() raises:
 def test_l001_with_facts_catches_erasure_through_a_helper() raises:
     var src = String(
         "struct Ctx[T: AnyType]:\n"
-        "    var _ptr: Pointer[Self.T, MutUntrackedOrigin]\n"
+        "    var _ptr: Pointer[Self.T, MutUnsafeUntrackedOrigin]\n"
         "def main() raises:\n"
         "    var totals = Totals()\n"
         "    var ctx = Ctx[Totals].to(totals).opaque()\n"
@@ -359,7 +361,7 @@ def test_l001_with_facts_trusts_resolved_uses_over_text() raises:
 def test_l002_with_facts_needs_the_deref_on_the_last_use() raises:
     var src = String(
         "struct Totals(Movable):\n"
-        "    var cell: Pointer[Int64, MutUntrackedOrigin]\n"
+        "    var cell: Pointer[Int64, MutUnsafeUntrackedOrigin]\n"
         "    def __deinit__(deinit self):\n"
         "        self.cell[] = -1\n"
         "def main() raises:\n"
@@ -373,7 +375,9 @@ def test_l002_with_facts_needs_the_deref_on_the_last_use() raises:
     facts.available = True
     facts.local_types["4:totals"] = "Totals"
     facts.local_uses["4:totals"] = [Pos(6, 8), Pos(7, 10), Pos(8, 10)]
-    facts.field_types["Totals.cell"] = "Pointer[Int64, MutUntrackedOrigin]"
+    facts.field_types[
+        "Totals.cell"
+    ] = "Pointer[Int64, MutUnsafeUntrackedOrigin]"
     var f = lint_with_facts("x.mojo", src, facts)
     assert_equal(_ids(f), "L002")
     assert_equal(f[0].line, 8)
@@ -386,7 +390,7 @@ def test_l003_with_facts_sees_task_shape_through_aliases() raises:
     facts.available = True
     facts.signatures[
         "0"
-    ] = "def task(i: Int, p: Pointer[UInt8, MutUntrackedOrigin])"
+    ] = "def task(i: Int, p: Pointer[UInt8, MutUnsafeUntrackedOrigin])"
     assert_equal(_ids(lint_with_facts("x.mojo", src, facts)), "L003")
 
 
